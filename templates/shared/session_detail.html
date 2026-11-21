@@ -17,10 +17,17 @@
   <dt>Bill</dt><dd>{% if s.bill_id %}{% if admin %}#{{ s.bill_id }}{% else %}<a href="{{ url_for('billing.bill_detail', bill_id=s.bill_id) }}">#{{ s.bill_id }}</a>{% endif %} · {{ s.total_amount|money }} {{ s.bill_status|badge }}{% else %}Generated when charging completes{% endif %}</dd>
 </dl>
 {% if not admin and s.status == 'In Progress' %}
-<hr><h6>Complete charging</h6><p class="small text-muted">This is a simulation. Enter the energy delivered; the suggested value is charger power × elapsed time.</p>
-<form method="post" action="{{ url_for('charging.complete', sid=s.session_id) }}" class="row g-2 align-items-end" style="max-width:420px">{{ csrf() }}
-  <div class="col-8"><label class="form-label">Energy consumed (kWh)</label><input class="form-control" type="number" step="0.01" min="0.01" name="energy_kwh" value="{{ suggested }}" required></div>
-  <div class="col-4"><button class="btn btn-success w-100">Complete</button></div></form>
+<hr>
+<h6>Complete charging</h6>
+<p class="small text-muted">
+  Energy consumed will be calculated automatically using charger power and session duration.
+</p>
+
+<form method="post"
+      action="{{ url_for('charging.complete', sid=s.session_id) }}">
+  {{ csrf() }}
+  <button class="btn btn-success">Complete Charging</button>
+</form>
 {% endif %}
 </div>
 {% endblock %}

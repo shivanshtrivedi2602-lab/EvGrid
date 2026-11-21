@@ -41,9 +41,18 @@ def detail(sid):
 @user_required
 def complete(sid):
     try:
-        bill_id = cs_model.complete(g.user["user_id"], sid, request.form.get("energy_kwh", ""))
-        flash("Charging completed and bill generated.", "success")
+        session = cs_model.get(sid, g.user["user_id"])
+
+        if not session:
+            abort(404)
+
+        energy = cs_model.suggested_kwh(session)
+
+        bill_id = cs_model.complete(g.user["user_id"], sid)
+
+        flash("Charging completed and unpaid bill generated.", "success")
         return redirect(url_for("billing.bill_detail", bill_id=bill_id))
+
     except BusinessError as e:
         flash(str(e), "danger")
         return redirect(url_for("charging.detail", sid=sid))

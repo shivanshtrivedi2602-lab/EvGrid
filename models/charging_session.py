@@ -1,5 +1,8 @@
 """MEMBER 4 - Charging_Sessions table (simulated charging)."""
 from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")
 
 from flask import current_app
 
@@ -48,7 +51,7 @@ def startable_reservations(uid):
           JOIN Stations s ON s.station_id=c.station_id JOIN Vehicles v ON v.vehicle_id=r.vehicle_id
           LEFT JOIN Charging_Sessions cs ON cs.reservation_id=r.reservation_id
          WHERE r.user_id=%s AND r.status IN ('Pending','Confirmed') AND r.reservation_date=%s AND cs.session_id IS NULL
-         ORDER BY r.start_time""", (uid, date.today()))
+         ORDER BY r.start_time""", (uid, datetime.now(IST).date()))
 
 
 def start(uid, reservation_id):
@@ -59,7 +62,7 @@ def start(uid, reservation_id):
             raise BusinessError("Reservation not found.")
         if r["status"] not in ("Pending", "Confirmed"):
             raise BusinessError(f"A {r['status'].lower()} reservation cannot be used for charging.")
-        if r["reservation_date"] != date.today():
+        if r["reservation_date"] != datetime.now(IST).replace(tzinfo=None):
             raise BusinessError("Charging can only be started on the day of the reservation.")
         cur.execute("SELECT 1 FROM Charging_Sessions WHERE reservation_id=%s", (reservation_id,))
         if cur.fetchone():
@@ -73,37 +76,74 @@ def start(uid, reservation_id):
         if not t:
             raise BusinessError("No active tariff is configured. Please contact the administrator.")
         cur.execute("INSERT INTO Charging_Sessions (reservation_id, tariff_id, start_time, status) "
-                    "VALUES (%s,%s,%s,'In Progress')", (reservation_id, t["tariff_id"], datetime.now()))
+                    "VALUES (%s,%s,%s,'In Progress')", (reservation_id, t["tariff_id"], datetime.now(IST)))
         sid = cur.lastrowid
         cur.execute("UPDATE Chargers SET status='Occupied' WHERE charger_id=%s", (r["charger_id"],))
         return sid
 
 
 def suggested_kwh(sess):
-    """Simulation helper: charger power x elapsed hours, capped at 100 kWh."""
-    hours = max((datetime.now() - sess["start_time"]).total_seconds() / 3600, 0.25)
+    """Calculate energy using actual elapsed session time."""
+    hours = max(
+        (datetime.now() - sess["start_time"]).total_seconds() / 3600,
+        0
+    )
     return round(min(float(sess["power_kw"]) * hours, 100), 2)
-
-
-def complete(uid, session_id, energy):
-    energy = to_decimal_str(energy, "Energy consumed", maximum=current_app.config["MAX_SESSION_KWH"])
+def complete(uid, session_id):
     with transaction() as cur:
-        cur.execute("""SELECT cs.*, r.charger_id, r.user_id FROM Charging_Sessions cs
-                         JOIN Reservations r ON r.reservation_id=cs.reservation_id
-                        WHERE cs.session_id=%s FOR UPDATE""", (session_id,))
+        cur.execute("""
+            SELECT cs.*, r.charger_id, r.user_id,
+                   c.power_kw
+            FROM Charging_Sessions cs
+            JOIN Reservations r ON r.reservation_id = cs.reservation_id
+            JOIN Chargers c ON c.charger_id = r.charger_id
+            WHERE cs.session_id=%s FOR UPDATE
+        """, (session_id,))
+
         s = cur.fetchone()
+
         if not s or s["user_id"] != uid:
             raise BusinessError("Charging session not found.")
+
         if s["status"] != "In Progress":
             raise BusinessError("This session is already completed.")
-        cur.execute("SELECT price_per_kwh FROM Tariffs WHERE tariff_id=%s", (s["tariff_id"],))
+
+        end_time = datetime.now(IST).replace(tzinfo=None)
+        elapsed = max((end_time - s["start_time"]).total_seconds() / 3600, 0)
+
+        energy = round(min(float(s["power_kw"]) * elapsed, 100), 2)
+
+        if energy <= 0:
+            raise BusinessError("Please wait a little before completing charging.")
+
+        cur.execute(
+            "SELECT price_per_kwh FROM Tariffs WHERE tariff_id=%s",
+            (s["tariff_id"],)
+        )
         rate = float(cur.fetchone()["price_per_kwh"])
         total = round(energy * rate, 2)
-        cur.execute("UPDATE Charging_Sessions SET end_time=%s, energy_kwh=%s, status='Completed' WHERE session_id=%s",
-                    (datetime.now(), energy, session_id))
-        cur.execute("INSERT INTO Bills (session_id, total_amount, bill_status) VALUES (%s,%s,'Unpaid')", (session_id, total))
+
+        cur.execute("""
+            UPDATE Charging_Sessions
+            SET end_time=%s, energy_kwh=%s, status='Completed'
+            WHERE session_id=%s
+        """, (end_time, energy, session_id))
+
+        cur.execute("""
+            INSERT INTO Bills (session_id, total_amount, bill_status)
+            VALUES (%s,%s,'Unpaid')
+        """, (session_id, total))
+
         bill_id = cur.lastrowid
-        cur.execute("UPDATE Reservations SET status='Completed' WHERE reservation_id=%s", (s["reservation_id"],))
-        # free the charger unless an admin has since put it into maintenance / inactive
-        cur.execute("UPDATE Chargers SET status='Available' WHERE charger_id=%s AND status='Occupied'", (s["charger_id"],))
+
+        cur.execute(
+            "UPDATE Reservations SET status='Completed' WHERE reservation_id=%s",
+            (s["reservation_id"],)
+        )
+
+        cur.execute(
+            "UPDATE Chargers SET status='Available' WHERE charger_id=%s AND status='Occupied'",
+            (s["charger_id"],)
+        )
+
         return bill_id
