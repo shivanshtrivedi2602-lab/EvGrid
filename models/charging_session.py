@@ -62,7 +62,7 @@ def start(uid, reservation_id):
             raise BusinessError("Reservation not found.")
         if r["status"] not in ("Pending", "Confirmed"):
             raise BusinessError(f"A {r['status'].lower()} reservation cannot be used for charging.")
-        if r["reservation_date"] != datetime.now(IST).replace(tzinfo=None):
+        if r["reservation_date"] != datetime.now(IST).date():
             raise BusinessError("Charging can only be started on the day of the reservation.")
         cur.execute("SELECT 1 FROM Charging_Sessions WHERE reservation_id=%s", (reservation_id,))
         if cur.fetchone():
