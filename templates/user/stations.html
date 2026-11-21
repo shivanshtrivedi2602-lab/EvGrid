@@ -1,0 +1,25 @@
+{% extends "user/layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Find Stations{% endblock %}
+{% block content %}
+<h4 class="page-title">Find Charging Stations</h4>
+<form class="panel row g-2 align-items-end mb-3" method="get">
+  <div class="col-md-5"><label class="form-label">Station name</label><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name"></div>
+  <div class="col-md-4"><label class="form-label">City</label><select class="form-select" name="city"><option value="">All cities</option>
+    {% for c in cities %}<option {{ 'selected' if c == city }}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><button class="btn btn-success w-100"><i class="bi bi-search"></i> Search</button></div>
+</form>
+<div class="row g-3">
+{% for s in stations %}
+  <div class="col-md-6 col-xl-4"><div class="station-card">
+    <div class="d-flex justify-content-between"><h6 class="mb-1">{{ s.station_name }}</h6>{{ s.status|badge }}</div>
+    <div class="text-muted small mb-3"><i class="bi bi-geo-alt"></i> {{ s.address }}, {{ s.city }}</div>
+    <div class="d-flex justify-content-between small mb-3">
+      <span><b>{{ s.available_chargers|int }}</b> / {{ s.total_chargers }} chargers available</span>
+      <span class="text-success fw-semibold">{% if tariff %}{{ tariff.price_per_kwh|money }}/kWh{% else %}-{% endif %}</span></div>
+    <a class="btn btn-outline-success btn-sm" href="{{ url_for('station.detail', sid=s.station_id) }}">View details</a>
+    {% if s.status == 'Active' %}<a class="btn btn-success btn-sm" href="{{ url_for('reservation.new', station_id=s.station_id) }}">Book</a>{% endif %}
+  </div></div>
+{% else %}<div class="col-12">{{ empty('geo-alt','No stations found','Try a different name or city.') }}</div>{% endfor %}
+</div>
+{% endblock %}

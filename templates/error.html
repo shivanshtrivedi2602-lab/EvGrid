@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block body %}
+<div class="auth-wrap"><div class="auth-card text-center">
+  <h1 class="display-4 fw-bold text-success">{{ code }}</h1><p class="text-muted">{{ message }}</p>
+  <a class="btn btn-success" href="{{ url_for('auth.index') }}">Go to my dashboard</a></div></div>
+{% endblock %}

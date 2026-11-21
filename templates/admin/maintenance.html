@@ -1,0 +1,21 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Maintenance Records{% endblock %}
+{% block content %}
+<h4 class="page-title">Maintenance Records</h4>
+<div class="panel mb-3"><h6>New maintenance record</h6>
+<form method="post" action="{{ url_for('maintenance.add') }}" class="row g-2 align-items-end">{{ csrf() }}
+  <div class="col-md-3"><label class="form-label">Charger</label><select class="form-select" name="charger_id" required><option value="">Select charger</option>
+    {% for c in chargers %}<option value="{{ c.charger_id }}">{{ c.station_name }} / {{ c.charger_code }} ({{ c.status }})</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label">Description</label><input class="form-control" name="description" maxlength="300" required></div>
+  <div class="col-md-2"><label class="form-label">Date</label><input type="date" class="form-control" name="maintenance_date" value="{{ today }}" required></div>
+  <div class="col-md-2"><label class="form-label">Status</label><select class="form-select" name="status">{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-1"><button class="btn btn-success w-100">Add</button></div></form>
+<div class="form-text mt-2">Open records (Pending / In Progress) automatically mark the charger as <b>Maintenance</b>; completing the last open record returns it to <b>Available</b>.</div></div>
+<div class="btn-group btn-group-sm mb-3"><a class="btn btn-outline-secondary {{ 'active' if not status }}" href="?">All</a>{% for s in statuses %}<a class="btn btn-outline-secondary {{ 'active' if status == s }}" href="?status={{ s }}">{{ s }}</a>{% endfor %}</div>
+<div class="panel p-0">{% if records %}<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>ID</th><th>Station / Charger</th><th>Description</th><th>Date</th><th>Status</th><th class="text-end">Update</th></tr></thead><tbody>
+{% for m in records %}<tr><td>#{{ m.maintenance_id }}</td><td>{{ m.station_name }}<div class="small text-muted">{{ m.charger_code }}</div></td><td>{{ m.description }}</td><td>{{ m.maintenance_date|dmy }}</td><td>{{ m.status|badge }}</td>
+<td class="text-end">{% for nxt in next_map[m.status] %}<form method="post" action="{{ url_for('maintenance.update', mid=m.maintenance_id) }}" class="d-inline">{{ csrf() }}<input type="hidden" name="status" value="{{ nxt }}"><button class="btn btn-sm btn-outline-success">Mark {{ nxt }}</button></form> {% else %}<span class="text-muted small">Closed</span>{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('tools','No maintenance records','Create a record when a charger needs service.') }}{% endif %}</div>
+{% endblock %}

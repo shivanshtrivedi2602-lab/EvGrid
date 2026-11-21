@@ -1,0 +1,11 @@
+{% macro empty(icon, title, text) %}
+<div class="empty-state"><i class="bi bi-{{ icon }}"></i><h6>{{ title }}</h6><p>{{ text }}</p></div>
+{% endmacro %}
+{% macro stat(label, value, icon, tone='green') %}
+<div class="stat-card"><div class="stat-icon tone-{{ tone }}"><i class="bi bi-{{ icon }}"></i></div>
+  <div><div class="stat-value">{{ value }}</div><div class="stat-label">{{ label }}</div></div></div>
+{% endmacro %}
+{% macro confirm_form(action, text, label, cls='btn-outline-danger') %}
+<form method="post" action="{{ action }}" class="d-inline" data-confirm="{{ text }}">{{ csrf() }}
+  <button class="btn btn-sm {{ cls }}">{{ label }}</button></form>
+{% endmacro %}

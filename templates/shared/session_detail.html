@@ -1,0 +1,26 @@
+{% extends layout %}
+{% block title %}Session #{{ s.session_id }}{% endblock %}
+{% block content %}
+<a class="small" href="{{ url_for('charging.admin_sessions' if admin else 'charging.my_sessions') }}">&larr; Back</a>
+<div class="panel mt-2" style="max-width:720px"><div class="d-flex justify-content-between"><h4>Charging session #{{ s.session_id }}</h4>{{ s.status|badge }}</div>
+<dl class="detail-grid">
+  {% if admin %}<dt>Customer</dt><dd>{{ s.full_name }} · {{ s.email }} · {{ s.phone }}</dd>{% endif %}
+  <dt>Station</dt><dd>{{ s.station_name }}, {{ s.city }}</dd>
+  <dt>Charger</dt><dd>{{ s.charger_code }} · {{ s.charger_type }} · {{ s.power_kw }} kW</dd>
+  <dt>Vehicle</dt><dd>{{ s.vehicle_name }} ({{ s.registration_no }})</dd>
+  <dt>Reservation</dt><dd>#{{ s.reservation_id }} on {{ s.reservation_date|dmy }}</dd>
+  <dt>Started</dt><dd>{{ s.start_time|dmy_hm }}</dd>
+  <dt>Ended</dt><dd>{{ s.end_time|dmy_hm }}</dd>
+  <dt>Duration</dt><dd>{{ s.start_time|duration(s.end_time) }}</dd>
+  <dt>Energy consumed</dt><dd>{{ s.energy_kwh|kwh if s.energy_kwh is not none else '-' }}</dd>
+  <dt>Tariff applied</dt><dd>{{ s.tariff_name }} · {{ s.price_per_kwh|money }}/kWh</dd>
+  <dt>Bill</dt><dd>{% if s.bill_id %}{% if admin %}#{{ s.bill_id }}{% else %}<a href="{{ url_for('billing.bill_detail', bill_id=s.bill_id) }}">#{{ s.bill_id }}</a>{% endif %} · {{ s.total_amount|money }} {{ s.bill_status|badge }}{% else %}Generated when charging completes{% endif %}</dd>
+</dl>
+{% if not admin and s.status == 'In Progress' %}
+<hr><h6>Complete charging</h6><p class="small text-muted">This is a simulation. Enter the energy delivered; the suggested value is charger power × elapsed time.</p>
+<form method="post" action="{{ url_for('charging.complete', sid=s.session_id) }}" class="row g-2 align-items-end" style="max-width:420px">{{ csrf() }}
+  <div class="col-8"><label class="form-label">Energy consumed (kWh)</label><input class="form-control" type="number" step="0.01" min="0.01" name="energy_kwh" value="{{ suggested }}" required></div>
+  <div class="col-4"><button class="btn btn-success w-100">Complete</button></div></form>
+{% endif %}
+</div>
+{% endblock %}

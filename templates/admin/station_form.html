@@ -1,0 +1,12 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} Station{% endblock %}
+{% block content %}
+<h4 class="page-title">{{ 'Edit station' if editing else 'Add station' }}</h4>
+<div class="panel form-narrow"><form method="post">{{ csrf() }}
+  <div class="mb-3"><label class="form-label">Station name</label><input class="form-control" name="station_name" value="{{ s.station_name }}" required></div>
+  <div class="mb-3"><label class="form-label">Address</label><input class="form-control" name="address" value="{{ s.address }}" required></div>
+  <div class="mb-3"><label class="form-label">City</label><input class="form-control" name="city" value="{{ s.city }}" required></div>
+  <div class="mb-4"><label class="form-label">Operational status</label><select class="form-select" name="status">{% for st in statuses %}<option {{ 'selected' if st == s.status }}>{{ st }}</option>{% endfor %}</select></div>
+  <button class="btn btn-success">Save</button> <a class="btn btn-light" href="{{ url_for('station.admin_stations') }}">Cancel</a>
+</form></div>
+{% endblock %}

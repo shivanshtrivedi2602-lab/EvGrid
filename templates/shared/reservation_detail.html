@@ -1,0 +1,22 @@
+{% extends layout %}
+{% from "macros.html" import confirm_form %}
+{% block title %}Reservation #{{ r.reservation_id }}{% endblock %}
+{% block content %}
+<a class="small" href="{{ url_for('reservation.admin_reservations' if admin else 'reservation.my_reservations') }}">&larr; Back</a>
+<div class="panel mt-2" style="max-width:720px"><div class="d-flex justify-content-between"><h4>Reservation #{{ r.reservation_id }}</h4>{{ r.status|badge }}</div>
+<dl class="detail-grid">
+  {% if admin %}<dt>Customer</dt><dd>{{ r.full_name }} ({{ r.email }})</dd>{% endif %}
+  <dt>Station</dt><dd>{{ r.station_name }}, {{ r.city }}</dd>
+  <dt>Charger</dt><dd>{{ r.charger_code }} · {{ r.charger_type }} · {{ r.power_kw }} kW</dd>
+  <dt>Vehicle</dt><dd>{{ r.vehicle_name }} ({{ r.registration_no }})</dd>
+  <dt>Date</dt><dd>{{ r.reservation_date|dmy }}</dd>
+  <dt>Time slot</dt><dd>{{ r.start_time|hm }} – {{ r.end_time|hm }}</dd>
+  <dt>Booked on</dt><dd>{{ r.created_at|dmy_hm }}</dd>
+  <dt>Charging session</dt><dd>{% if r.session_id %}<a href="{{ url_for('charging.admin_detail' if admin else 'charging.detail', sid=r.session_id) }}">Session #{{ r.session_id }}</a>{% else %}Not started{% endif %}</dd>
+</dl>
+{% if r.status in ('Pending','Confirmed') and not r.session_id %}
+  {% if admin and r.status == 'Pending' %}{{ confirm_form(url_for('reservation.admin_confirm', rid=r.reservation_id), 'Confirm this reservation?', 'Confirm reservation', 'btn-success') }}{% endif %}
+  {{ confirm_form(url_for('reservation.admin_cancel' if admin else 'reservation.cancel', rid=r.reservation_id), 'Cancel this reservation?', 'Cancel reservation') }}
+{% endif %}
+</div>
+{% endblock %}

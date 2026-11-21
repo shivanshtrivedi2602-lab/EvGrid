@@ -1,0 +1,16 @@
+{% extends "_sidebar_shell.html" %}
+{% set role_label = "Admin" %}
+{% macro link(endpoint, icon, text, match) -%}
+<a class="nav-link {{ 'active' if request.endpoint == endpoint or (match and request.endpoint and request.endpoint.startswith(match)) }}" href="{{ url_for(endpoint) }}"><i class="bi bi-{{ icon }}"></i> {{ text }}</a>
+{%- endmacro %}
+{% block nav %}
+{{ link('admin.dashboard','speedometer2','Dashboard') }}
+{{ link('station.admin_stations','building','Manage Stations','station.admin_station') }}
+{{ link('station.admin_chargers','plug','Manage Chargers','station.admin_charger') }}
+{{ link('reservation.admin_reservations','calendar-check','Manage Reservations','reservation.admin') }}
+{{ link('charging.admin_sessions','lightning-charge','Charging Sessions','charging.admin') }}
+{{ link('billing.admin_tariffs','tag','Tariff Management','billing.admin_tariff') }}
+{{ link('billing.admin_bills','cash-coin','Bills & Payments','billing.admin_bills') }}
+{{ link('maintenance.records','tools','Maintenance Records','maintenance.') }}
+{{ link('admin.reports_page','bar-chart-line','Reports & Analytics') }}
+{% endblock %}

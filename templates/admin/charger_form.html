@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} Charger{% endblock %}
+{% block content %}
+<h4 class="page-title">{{ 'Edit charger' if editing else 'Add charger' }}</h4>
+<div class="panel form-narrow"><form method="post">{{ csrf() }}
+  <div class="mb-3"><label class="form-label">Station</label><select class="form-select" name="station_id" required><option value="">Select station</option>
+    {% for s in stations %}<option value="{{ s.station_id }}" {{ 'selected' if c.station_id|string == s.station_id|string }}>{{ s.station_name }} – {{ s.city }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label">Charger code</label><input class="form-control" name="charger_code" value="{{ c.charger_code }}" placeholder="e.g. CH-01" required></div>
+  <div class="row"><div class="col-6 mb-3"><label class="form-label">Type</label><select class="form-select" name="charger_type">{% for t in types %}<option {{ 'selected' if t == c.charger_type }}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-6 mb-3"><label class="form-label">Power (kW)</label><input class="form-control" type="number" step="0.1" min="0.1" name="power_kw" value="{{ c.power_kw }}" required></div></div>
+  <div class="mb-4"><label class="form-label">Status</label><select class="form-select" name="status">{% for st in statuses %}<option {{ 'selected' if st == c.status }}>{{ st }}</option>{% endfor %}</select></div>
+  <button class="btn btn-success">Save</button> <a class="btn btn-light" href="{{ url_for('station.admin_chargers') }}">Cancel</a>
+</form></div>
+{% endblock %}

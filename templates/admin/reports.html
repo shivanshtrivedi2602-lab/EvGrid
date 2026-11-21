@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import stat, empty %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block content %}
+<h4 class="page-title">Reports & Analytics</h4>
+<div class="row g-3 mb-3">
+  <div class="col-md-4">{{ stat('Total charging sessions', r.totals.sessions, 'lightning-charge', 'green') }}</div>
+  <div class="col-md-4">{{ stat('Total energy consumed', '%.1f kWh'|format(r.totals.kwh|float), 'battery-charging', 'blue') }}</div>
+  <div class="col-md-4">{{ stat('Most-used station', r.top_station.station_name if r.top_station else '–', 'trophy', 'amber') }}</div></div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel"><h6>Most-used charging stations</h6>{{ r.chart_stations|safe }}</div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Monthly revenue</h6>{{ r.chart_revenue|safe }}</div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Monthly energy consumption</h6>{{ r.chart_energy|safe }}</div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Charger utilization <small class="text-muted">(last 30 days)</small></h6>{{ r.chart_util|safe }}</div></div>
+</div>
+<div class="panel p-0 mt-3"><div class="p-3 pb-0"><h6>Charger utilization table</h6><p class="small text-muted mb-0">Utilization = charging hours in the last 30 days ÷ ({{ r.window_hours }} operating hours × 30 days).</p></div>
+{% if r.util_rows %}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Charger</th><th>Sessions</th><th>Hours charged</th><th>Utilization</th></tr></thead><tbody>
+{% for u in r.util_rows %}<tr><td>{{ u.charger }}</td><td>{{ u.sessions }}</td><td>{{ u.hours }}</td><td>{{ u.utilization_pct }}%</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{ empty('bar-chart','No data','Utilization appears once chargers exist.') }}{% endif %}</div>
+{% endblock %}

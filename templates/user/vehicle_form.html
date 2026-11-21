@@ -1,0 +1,13 @@
+{% extends "user/layout.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} Vehicle{% endblock %}
+{% block content %}
+<h4 class="page-title">{{ 'Edit vehicle' if editing else 'Add a vehicle' }}</h4>
+<div class="panel form-narrow"><form method="post">{{ csrf() }}
+  <div class="mb-3"><label class="form-label">Vehicle name</label><input class="form-control" name="vehicle_name" value="{{ v.vehicle_name }}" placeholder="e.g. My Nexon" required></div>
+  <div class="mb-3"><label class="form-label">Model</label><input class="form-control" name="vehicle_model" value="{{ v.vehicle_model }}" placeholder="e.g. Tata Nexon EV Max" required></div>
+  <div class="mb-3"><label class="form-label">Registration number</label><input class="form-control" name="registration_no" value="{{ v.registration_no }}" placeholder="e.g. MH12EV1234" required></div>
+  <div class="mb-4"><label class="form-label">Type</label><select class="form-select" name="vehicle_type">
+    {% for t in types %}<option {{ 'selected' if v.vehicle_type == t }}>{{ t }}</option>{% endfor %}</select></div>
+  <button class="btn btn-success">Save</button> <a class="btn btn-light" href="{{ url_for('vehicle.vehicles') }}">Cancel</a>
+</form></div>
+{% endblock %}

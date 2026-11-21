@@ -1,0 +1,16 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Charging Sessions{% endblock %}
+{% block content %}
+<h4 class="page-title">Charging Sessions</h4>
+<form class="panel row g-2 align-items-end mb-3" method="get">
+  <div class="col-md-5"><label class="form-label">Customer</label><input class="form-control" name="q" value="{{ q }}" placeholder="Name or email"></div>
+  <div class="col-md-4"><label class="form-label">Status</label><select name="status" class="form-select"><option value="">All</option><option {{ 'selected' if status == 'In Progress' }}>In Progress</option><option {{ 'selected' if status == 'Completed' }}>Completed</option></select></div>
+  <div class="col-md-3"><button class="btn btn-outline-success w-100">Filter</button></div></form>
+<div class="panel p-0">{% if sessions %}<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>ID</th><th>Customer</th><th>Station / Charger</th><th>Start</th><th>Duration</th><th>Energy</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in sessions %}<tr><td>#{{ s.session_id }}</td><td>{{ s.full_name }}<div class="small text-muted">{{ s.email }}</div></td><td>{{ s.station_name }}<div class="small text-muted">{{ s.charger_code }} · {{ s.power_kw }} kW</div></td>
+<td>{{ s.start_time|dmy_hm }}</td><td>{{ s.start_time|duration(s.end_time) }}</td><td>{{ s.energy_kwh|kwh }}</td><td>{{ s.status|badge }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('charging.admin_detail', sid=s.session_id) }}">View</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('lightning-charge','No sessions','No charging sessions match.') }}{% endif %}</div>
+{% endblock %}

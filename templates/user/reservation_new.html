@@ -1,0 +1,38 @@
+{% extends "user/layout.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Book a Charger{% endblock %}
+{% block content %}
+<h4 class="page-title">Reserve a charger</h4>
+<div class="row g-3"><div class="col-lg-7"><div class="panel">
+<form method="post" id="resForm">{{ csrf() }}
+  <div class="mb-3"><label class="form-label">1. Station</label>
+    <select class="form-select" name="station_id" onchange="reloadWithStation(this.value)" required>
+      <option value="">Select a station</option>
+      {% for s in stations %}<option value="{{ s.station_id }}" {{ 'selected' if s.station_id == station_id }}>{{ s.station_name }} – {{ s.city }}</option>{% endfor %}
+    </select></div>
+  <div class="mb-3"><label class="form-label">2. Charger <small class="text-muted">(available only)</small></label>
+    <select class="form-select" name="charger_id" onchange="reloadWithCharger(this.value)" required>
+      <option value="">{{ 'Select a charger' if station_id else 'Choose a station first' }}</option>
+      {% for c in chargers %}<option value="{{ c.charger_id }}" {{ 'selected' if c.charger_id == charger_id }}>{{ c.charger_code }} · {{ c.charger_type }} · {{ c.power_kw }} kW</option>{% endfor %}
+    </select>
+    {% if station_id and not chargers %}<div class="form-text text-danger">No chargers are available at this station right now.</div>{% endif %}</div>
+  <div class="mb-3"><label class="form-label">3. Vehicle</label>
+    <select class="form-select" name="vehicle_id" required><option value="">Select a vehicle</option>
+      {% for v in vehicles %}<option value="{{ v.vehicle_id }}" {{ 'selected' if f.get('vehicle_id')|string == v.vehicle_id|string }}>{{ v.vehicle_name }} ({{ v.registration_no }})</option>{% endfor %}
+    </select>
+    {% if not vehicles %}<div class="form-text"><a href="{{ url_for('vehicle.add') }}">Add a vehicle</a> first.</div>{% endif %}</div>
+  <div class="row"><div class="col-md-4 mb-3"><label class="form-label">4. Date</label><input type="date" class="form-control" name="reservation_date" min="{{ today }}" value="{{ f.get('reservation_date', today) }}" required></div>
+    <div class="col-6 col-md-4 mb-3"><label class="form-label">Start time</label><input type="time" class="form-control" name="start_time" value="{{ f.get('start_time','') }}" required></div>
+    <div class="col-6 col-md-4 mb-3"><label class="form-label">End time</label><input type="time" class="form-control" name="end_time" value="{{ f.get('end_time','') }}" required></div></div>
+  <button class="btn btn-success">Confirm reservation</button>
+</form></div></div>
+<div class="col-lg-5"><div class="panel"><h6>Already booked on this charger</h6>
+  {% if charger_id %}{% for s in slots %}<div class="activity"><span>{{ s.reservation_date|dmy }}</span><span>{{ s.start_time|hm }} – {{ s.end_time|hm }}</span>{{ s.status|badge }}</div>
+  {% else %}<p class="text-muted small mb-0">No upcoming bookings – the charger is free.</p>{% endfor %}
+  {% else %}<p class="text-muted small mb-0">Select a charger to see its booked time slots.</p>{% endif %}
+  <hr><p class="small text-muted mb-0">Reservations last 15 minutes to 4 hours. Overlapping bookings on the same charger are not allowed.</p></div></div></div>
+<script>
+function reloadWithStation(v){ location.href = "{{ url_for('reservation.new') }}" + (v ? "?station_id=" + v : ""); }
+function reloadWithCharger(v){ location.href = "{{ url_for('reservation.new') }}?station_id={{ station_id or '' }}" + (v ? "&charger_id=" + v : ""); }
+</script>
+{% endblock %}

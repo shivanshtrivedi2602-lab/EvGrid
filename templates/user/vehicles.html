@@ -1,0 +1,16 @@
+{% extends "user/layout.html" %}
+{% from "macros.html" import empty, confirm_form %}
+{% block title %}My Vehicles{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h4 class="page-title mb-0">My Vehicles</h4>
+  <a class="btn btn-success" href="{{ url_for('vehicle.add') }}"><i class="bi bi-plus-lg"></i> Add vehicle</a></div>
+<div class="panel p-0">
+{% if vehicles %}<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>ID</th><th>Name</th><th>Model</th><th>Registration</th><th>Type</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for v in vehicles %}<tr><td>#{{ v.vehicle_id }}</td><td>{{ v.vehicle_name }}</td><td>{{ v.vehicle_model }}</td><td><code>{{ v.registration_no }}</code></td><td>{{ v.vehicle_type }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('vehicle.edit', vid=v.vehicle_id) }}">Edit</a>
+{{ confirm_form(url_for('vehicle.delete', vid=v.vehicle_id), 'Remove this vehicle?', 'Remove') }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ empty('car-front','No vehicles yet','Add your EV to start booking chargers.') }}{% endif %}
+</div>
+{% endblock %}

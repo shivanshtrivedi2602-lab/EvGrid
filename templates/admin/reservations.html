@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import empty, confirm_form %}
+{% block title %}Manage Reservations{% endblock %}
+{% block content %}
+<h4 class="page-title">Manage Reservations</h4>
+<form class="panel row g-2 align-items-end mb-3" method="get">
+  <div class="col-md-3"><label class="form-label">User</label><input class="form-control" name="q" value="{{ q }}" placeholder="Name or email"></div>
+  <div class="col-md-3"><label class="form-label">Station</label><select name="station_id" class="form-select"><option value="">All</option>{% for s in stations %}<option value="{{ s.station_id }}" {{ 'selected' if s.station_id == sid }}>{{ s.station_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label">Date</label><input type="date" class="form-control" name="date" value="{{ day }}"></div>
+  <div class="col-md-2"><label class="form-label">Status</label><select name="status" class="form-select"><option value="">All</option>{% for st in statuses %}<option {{ 'selected' if st == status }}>{{ st }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><button class="btn btn-outline-success w-100">Filter</button></div></form>
+<div class="panel p-0">{% if reservations %}<div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>ID</th><th>User</th><th>Station / Charger</th><th>Date</th><th>Time</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+{% for r in reservations %}<tr><td>#{{ r.reservation_id }}</td><td>{{ r.full_name }}<div class="small text-muted">{{ r.email }}</div></td><td>{{ r.station_name }}<div class="small text-muted">{{ r.charger_code }}</div></td>
+<td>{{ r.reservation_date|dmy }}</td><td>{{ r.start_time|hm }} – {{ r.end_time|hm }}</td><td>{{ r.status|badge }}</td>
+<td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('reservation.admin_detail', rid=r.reservation_id) }}">View</a>
+{% if r.status == 'Pending' %}{{ confirm_form(url_for('reservation.admin_confirm', rid=r.reservation_id), 'Confirm this reservation?', 'Confirm', 'btn-outline-success') }}{% endif %}
+{% if r.status in ('Pending','Confirmed') and not r.session_id %}{{ confirm_form(url_for('reservation.admin_cancel', rid=r.reservation_id), 'Cancel this reservation?', 'Cancel') }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ empty('calendar-x','No reservations match','Adjust the filters.') }}{% endif %}</div>
+{% endblock %}

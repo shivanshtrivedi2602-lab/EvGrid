@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import stat %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h4 class="page-title">Network overview</h4>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">{{ stat('Registered users', s.users, 'people', 'blue') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Charging stations', s.stations, 'building', 'blue') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Total chargers', s.chargers, 'plug', 'green') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Total revenue', s.revenue|money, 'cash-coin', 'green') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Available chargers', s.available, 'check-circle', 'green') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Occupied chargers', s.occupied, 'lightning-charge', 'amber') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Under maintenance', s.maintenance, 'tools', 'red') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Reservations / Sessions', s.reservations ~ ' / ' ~ s.sessions, 'calendar-check', 'blue') }}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel"><h6>Daily charging sessions <small class="text-muted">(last 30 days)</small></h6>{{ charts.daily|safe }}</div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Monthly energy consumption</h6>{{ charts.energy|safe }}</div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Monthly revenue</h6>{{ charts.revenue|safe }}</div></div>
+  <div class="col-lg-6"><div class="panel"><h6>Station-wise charging activity</h6>{{ charts.stations|safe }}</div></div>
+</div>
+{% endblock %}

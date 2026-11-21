@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import empty, stat %}
+{% block title %}Bills & Payments{% endblock %}
+{% block content %}
+<h4 class="page-title">Bills & Payments</h4>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">{{ stat('Total revenue', summary.revenue|money, 'cash-coin', 'green') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Outstanding', summary.outstanding|money, 'hourglass-split', 'amber') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Paid bills', summary.paid_bills, 'check-circle', 'green') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Unpaid bills', summary.unpaid_bills, 'exclamation-circle', 'red') }}</div></div>
+<div class="panel p-0 mb-3"><div class="p-3 pb-0 d-flex justify-content-between"><h6>All bills</h6>
+  <div class="btn-group btn-group-sm"><a class="btn btn-outline-secondary {{ 'active' if not status }}" href="?">All</a><a class="btn btn-outline-secondary {{ 'active' if status=='Paid' }}" href="?status=Paid">Paid</a><a class="btn btn-outline-secondary {{ 'active' if status=='Unpaid' }}" href="?status=Unpaid">Unpaid</a></div></div>
+{% if bills %}<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Bill</th><th>Customer</th><th>Session</th><th>Energy</th><th>Rate</th><th>Total</th><th>Status</th><th>Generated</th></tr></thead><tbody>
+{% for b in bills %}<tr><td>#{{ b.bill_id }}</td><td>{{ b.full_name }}</td><td>#{{ b.session_id }}</td><td>{{ b.energy_kwh|kwh }}</td><td>{{ b.price_per_kwh|money }}</td><td class="fw-semibold">{{ b.total_amount|money }}</td><td>{{ b.bill_status|badge }}</td><td>{{ b.generated_at|dmy }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{ empty('receipt','No bills','No bills match this filter.') }}{% endif %}</div>
+<div class="panel p-0"><div class="p-3 pb-0"><h6>Payment history <small class="text-muted">(read-only)</small></h6></div>
+{% if payments %}<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Payment</th><th>Bill</th><th>Customer</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead><tbody>
+{% for p in payments %}<tr><td>#{{ p.payment_id }}</td><td>#{{ p.bill_id }}</td><td>{{ p.full_name }}</td><td>{{ p.amount|money }}</td><td>{{ p.method }}</td><td>{{ p.payment_status|badge }}</td><td>{{ p.paid_at|dmy_hm }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}{{ empty('credit-card','No payments','Payments will appear here.') }}{% endif %}</div>
+{% endblock %}

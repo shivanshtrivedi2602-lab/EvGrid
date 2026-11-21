@@ -1,0 +1,22 @@
+{% extends "user/layout.html" %}
+{% from "macros.html" import stat, empty %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="hero mb-4"><h3>Hello, {{ g.user.full_name.split()[0] }} 👋</h3><p class="mb-3">Find a charger, book a slot and track your charging – all in one place.</p>
+  <a href="{{ url_for('station.find') }}" class="btn btn-light btn-sm"><i class="bi bi-geo-alt"></i> Find stations</a>
+  <a href="{{ url_for('reservation.new') }}" class="btn btn-outline-light btn-sm ms-1">Book a charger</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">{{ stat('Total reservations', stats.total_reservations, 'calendar-check', 'blue') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Pending reservations', stats.pending_reservations, 'hourglass-split', 'amber') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Completed sessions', stats.completed_sessions, 'check2-circle', 'green') }}</div>
+  <div class="col-6 col-xl-3">{{ stat('Energy consumed', '%.1f kWh'|format(stats.total_kwh|float), 'lightning-charge', 'green') }}</div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel"><h6>Charging history <small class="text-muted">(last 10 sessions)</small></h6>{{ chart|safe }}</div></div>
+  <div class="col-lg-5"><div class="panel"><h6>Recent activity</h6>
+    {% for a in activity %}<div class="activity"><div><span class="small text-muted">{{ a.kind }}</span><div>{{ a.text }}</div></div>
+      <div class="text-end">{{ a.status|badge }}<div class="small text-muted">{{ a.happened_at|dmy }}</div></div></div>
+    {% else %}{{ empty('clock-history','No activity yet','Your reservations and payments will appear here.') }}{% endfor %}
+  </div></div>
+</div>
+{% endblock %}

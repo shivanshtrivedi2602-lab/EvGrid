@@ -1,0 +1,14 @@
+{% extends "_sidebar_shell.html" %}
+{% set role_label = "Customer" %}
+{% macro link(endpoint, icon, text, match) -%}
+<a class="nav-link {{ 'active' if request.endpoint and request.endpoint.startswith(match or endpoint) }}" href="{{ url_for(endpoint) }}"><i class="bi bi-{{ icon }}"></i> {{ text }}</a>
+{%- endmacro %}
+{% block nav %}
+{{ link('user.dashboard','speedometer2','Dashboard') }}
+{{ link('station.find','geo-alt','Find Stations','station.') }}
+{{ link('vehicle.vehicles','car-front','My Vehicles','vehicle.') }}
+{{ link('reservation.my_reservations','calendar-check','My Reservations','reservation.') }}
+{{ link('charging.my_sessions','lightning-charge','My Charging Sessions','charging.') }}
+{{ link('billing.my_bills','receipt','My Bills & Payments','billing.') }}
+{{ link('user.profile','person','My Profile') }}
+{% endblock %}
