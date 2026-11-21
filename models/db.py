@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 
 import pymysql
+import os
 from flask import current_app, g
 
 
@@ -11,7 +12,10 @@ def get_db():
         g.db = pymysql.connect(
             host=cfg["DB_HOST"], port=cfg["DB_PORT"], user=cfg["DB_USER"],
             password=cfg["DB_PASSWORD"], database=cfg["DB_NAME"],
-            charset="utf8mb4", cursorclass=pymysql.cursors.DictCursor, autocommit=True,
+            charset="utf8mb4", cursorclass=pymysql.cursors.DictCursor, autocommit=True,ssl={"ca": os.path.join(
+    os.path.dirname(os.path.dirname(__file__)),
+    "certs", "ca.pem"
+)},
         )
     return g.db
 
